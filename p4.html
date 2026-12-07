@@ -8,10 +8,10 @@
         /* 🎯 統一在這裡調整字體大小，直向與橫向分開控制 */
         :root {
             /* 【直向模式】字體大小 */
-            --name-size: 16px;
-            --num-size: 28px;
+            --name-size: 18px;
+            --num-size: 38px;
             /* 【橫向模式】字體大小（安卓打橫時改這裡就會跟著變） */
-            --name-size-landscape: 28px;
+            --name-size-landscape: 26px;
             --num-size-landscape: 42px;
         }
 
@@ -131,12 +131,12 @@
             gap: 8px;
             width: 100%;
             height: 100%;
-            padding-left: 8%;
-            padding-right: 12%;
+            padding-left: 4%;
+            padding-right: 4%;
             transform: translateY(2px);
         }
 
-        /* 卡牌名稱（0~9 固定格用） */
+        /* 卡牌名稱（讀取 --name-size 變數） */
         .card-name {
             font-size: var(--name-size);
             font-weight: 900;
@@ -149,8 +149,11 @@
             text-overflow: ellipsis;
         }
 
-        /* 第 10 格下拉式選單：純白字體、無框線、透明底 */
+        /* 第 10 格下拉式選單：純白字體、無框線、透明底、隱藏原生箭頭 */
         .card-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
             font-size: var(--name-size);
             font-weight: 900;
             letter-spacing: 0.5px;
@@ -172,7 +175,7 @@
                 color: #ffffff;
             }
 
-        /* 無框大數字（讀取 --num-size 變數，永遠不被擠掉） */
+        /* 無框大數字（讀取 --num-size 變數） */
         .card-num-plain {
             font-size: var(--num-size);
             font-weight: 900;
@@ -181,7 +184,6 @@
             text-shadow: 2px 2px 0px #000, 0 0 10px rgba(255, 230, 0, 0.8);
             display: inline-block;
             flex-shrink: 0;
-            text-align: right;
             transition: color 0.3s ease, text-shadow 0.3s ease;
         }
 
@@ -282,10 +284,11 @@
             }
 
             .p4-content {
-                padding-left: 22%;
+                padding-left: 24%;
                 padding-right: 10%;
             }
 
+            /* 改用 :root 的橫向專屬變數，不再寫死 */
             .card-name,
             .card-select {
                 font-size: var(--name-size-landscape);
@@ -334,8 +337,8 @@
         // 第 10 格下拉選單的選項（想加/改選項改這裡即可）
         const tenthCardOptions = [
             "女　帝", "皇　帝", "法　王", "隱　者", "剛　毅",
-            "倒　吊", "死　神", "節　制", "悪　魔", "塔",
-            "月", "太　陽", "審　判", "道化師"
+            "倒吊者", "死　神", "節　制", "悪　魔", "塔",
+            "月　亮", "太　陽", "審　判", "道化師"
         ];
 
 
@@ -352,6 +355,7 @@
             { id: 8, name: "戀　愛" },
             { id: 9, name: "", isDropdown: true, customText: "" }
         ];
+
 
         let counts = Array(tarotCards.length).fill(0);
         const gridContainer = document.getElementById('tarotGrid');
@@ -384,12 +388,11 @@
 
                 let nameHtml = `<span class="card-name">${card.name}</span>`;
 
-                // 只有第 10 格（index === 9）渲染成下拉式選單
                 if (index === 9 && card.isDropdown) {
                     const hasCustom = Boolean(card.customText);
                     const currentVal = card.name || "";
                     const optionsHtml = [
-                        `<option value="" ${currentVal === "" ? "selected" : ""}>☆</option>`,
+                        `<option value="" ${currentVal === "" ? "selected" : ""}>☆☆☆</option>`,
                         ...tenthCardOptions.map(opt =>
                             `<option value="${opt}" ${currentVal === opt && !hasCustom ? "selected" : ""}>${opt}</option>`
                         ),
@@ -400,34 +403,34 @@
                     ].join("");
 
                     nameHtml = `
-                            <select class="card-select"
-                                onclick="event.stopPropagation()"
-                                onchange="handleTenthChange(this.value, event)">
-                                ${optionsHtml}
-                            </select>
-                        `;
+                                <select class="card-select"
+                                    onclick="event.stopPropagation()"
+                                    onchange="handleTenthChange(this.value, event)">
+                                    ${optionsHtml}
+                                </select>
+                            `;
                 }
 
                 wrapper.innerHTML = `
-                        <button class="btn-triangle" onclick="updateCount(${index}, -1)">
-                            <svg class="triangle-icon" viewBox="0 0 24 24">
-                                <polygon points="17,4 6,12 17,20"/>
-                            </svg>
-                        </button>
+                                <button class="btn-triangle" onclick="updateCount(${index}, -1)">
+                                    <svg class="triangle-icon" viewBox="0 0 24 24">
+                                        <polygon points="17,4 6,12 17,20"/>
+                                    </svg>
+                                </button>
 
-                        <div class="p4-texture-box" onclick="updateCount(${index}, 1)">
-                            <div class="p4-content">
-                                ${nameHtml}
-                                <span class="card-num-plain" id="num-${index}">${count}</span>
-                            </div>
-                        </div>
+                                <div class="p4-texture-box" onclick="updateCount(${index}, 1)">
+                                    <div class="p4-content">
+                                        ${nameHtml}
+                                        <span class="card-num-plain" id="num-${index}">${count}</span>
+                                    </div>
+                                </div>
 
-                        <button class="btn-triangle" onclick="updateCount(${index}, 1)">
-                            <svg class="triangle-icon" viewBox="0 0 24 24">
-                                <polygon points="7,4 18,12 7,20"/>
-                            </svg>
-                        </button>
-                    `;
+                                <button class="btn-triangle" onclick="updateCount(${index}, 1)">
+                                    <svg class="triangle-icon" viewBox="0 0 24 24">
+                                        <polygon points="7,4 18,12 7,20"/>
+                                    </svg>
+                                </button>
+                            `;
                 gridContainer.appendChild(wrapper);
             });
         }
